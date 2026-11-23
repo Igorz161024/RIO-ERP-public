@@ -2248,102 +2248,69 @@ Notes
 
 - Модуль Inventory повністю покритий базовим набором тестів.
 - Тестування виконувалось у Docker-контейнері rio_backend1.
-#2026-11-19
-
+2026-11-23
 Added
-- Створено окрему структуру тестів для модуля Purchases:
-  - tests/purchases/test_purchases_api.py
-  - tests/purchases/test_purchases_auth.py
-  - tests/purchases/test_purchases_crud.py
-  - tests/purchases/test_purchases_frontend.py
-  - tests/purchases/test_purchases_validation.py
-
-- Перенесено тести валідації сторінки Sales до файлу:
-  - tests/sales/test_sales_page_validation.py
-
-- Додано монтування каталогу тестів у бекенд-контейнери:
-  - ./tests:/app/tests
-
-- Створено окрему структуру тестів для модуля Users:
-  - tests/users/test_users_api.py
-  - tests/users/test_users_auth.py
-  - tests/users/test_users_crud.py
-  - tests/users/test_users_frontend.py
-  - tests/users/test_users_validation.py
-
-- Додано тести Frontend, Auth, CRUD та Validation для модуля Users.
-
-- Створено окрему структуру тестів для модуля Journal:
-  - tests/journal/test_journal_api.py
-  - tests/journal/test_journal_auth.py
-  - tests/journal/test_journal_crud.py
-  - tests/journal/test_journal_frontend.py
-  - tests/journal/test_journal_validation.py
-
-- Додано тести Frontend, Auth, CRUD та Validation для модуля Journal.
-
-- Створено окрему структуру тестів для модуля Legal:
-  - tests/legal/test_legal_api.py
-  - tests/legal/test_legal_auth.py
-  - tests/legal/test_legal_crud.py
-  - tests/legal/test_legal_frontend.py
-  - tests/legal/test_legal_validation.py
-
-- Додано тести Frontend, Auth, CRUD та Validation для модуля Legal.
+- Проведено додаткову діагностику мережевого доступу між Windows 11, WSL2 та Docker для пошуку причини недоступності RIO-ERP через LAN-адресу.
 
 Changed
-- Повністю перероблено структуру каталогу tests на модульну архітектуру.
-- Перенесено API-тести Users до окремого каталогу tests/users.
-- Перенесено API-тести Journal до окремого каталогу tests/journal.
-- Перенесено API-тести Legal до окремого каталогу tests/legal.
-- Оновлено тест створення рахунку Accounts для використання унікальних назв.
-- Оновлено тест створення користувача Users для використання унікальних username та email через UUID.
-- Уніфіковано структуру тестів для модулів:
-  Accounts, Finance, Inventory, Journal, Legal, Purchases, Sales, Users.
-- Централізовано всі актуальні тести в каталозі tests/.
+- Перевірено маршрутизацію до локальної LAN-адреси 192.168.0.158 за допомогою ping та tracert.
+- Перевірено стан служби Hyper-V та конфігурацію мережевих адаптерів Windows.
+- Перевірено налаштування прив'язок мережевого адаптера Wi‑Fi (Беспроводная сеть).
+- Перевірено наявність правил portproxy у Windows.
+- Перевірено прослуховування портів 3001 та 7000 у Windows.
 
 Fixed
-- Виправлено проблему із застарілими тестами всередині контейнерів rio_backend1 та rio_backend2.
-- Виправлено синхронізацію локального каталогу tests із Docker-контейнерами.
-- Виправлено падіння тестів Accounts через дублікати назв рахунків.
-- Виправлено падіння тестів Users через дублікати username та email.
-- Усунуто дублювання тестів між tests/ та backend/tests.
-- Видалено залежність від застарілої структури backend/tests.
-- Видалено застарілі каталоги __pycache__ після міграції тестів.
-- Повністю ліквідовано каталог backend/tests після підтвердження працездатності нової структури.
+- Підтверджено відсутність проблем із маршрутизацією до власної LAN-адреси Windows.
+- Підтверджено коректну роботу Hyper-V та WSL2.
+- Підтверджено відсутність правил portproxy, які могли б впливати на проброс портів.
+- Підтверджено, що Windows не прослуховує порти 3001 та 7000 на інтерфейсі 192.168.0.158.
 
 Notes
-- Завершено міграцію всієї тестової інфраструктури на нову модульну архітектуру.
-- Папка backend/tests повністю видалена як застаріла.
-- Усі модулі переведені на єдину структуру тестування.
-- Повний прогін тестів завершено успішно.
-- Результат: 116 passed, 0 failed.
-- Тестування виконується виключно через каталог tests/.
-Added
-- Виправлено проблему запуску rio_frontend після аналізу логів Docker.
-- Виявлено неправильні імпорти виду `from frontend_rio.config import ...` у сервісах фронтенду.
-- Автоматично замінено імпорти на `from config import API_URL, API_TOKEN`.
-- Виправлено імпорт у `frontend_rio/ui/sales_page.py`.
-- Переведено сервіси Docker Compose з `restart: always` на `restart: unless-stopped`.
+- Ping 192.168.0.158 виконується успішно.
+- Tracert 192.168.0.158 завершується успішно.
+- Hyper-V має стан Enabled.
+- Адаптер Wi‑Fi використовує адресу 192.168.0.158.
+- Компонент «Расширяемый виртуальный коммутатор Hyper‑V» (vms_pp) має стан False.
+- Спроба активації vms_pp через Enable-NetAdapterBinding не змінила його стан.
+- localhost:3001 та 127.0.0.1:3001 залишаються доступними.
+- 192.168.0.158:3001 та 192.168.0.158:7000 залишаються недоступними.
+- Діагностику звужено до взаємодії Windows мережевого стеку, Hyper‑V Virtual Switch (vms_pp) та механізму публікації портів WSL2/Docker.
+Аналіз проблеми
+Notes
 
+- Проведено повну діагностику мережевої взаємодії між Windows, WSL2, Docker та RIO-ERP.
+- Підтверджено коректну роботу контейнерів Frontend (3001) та Backend (7000).
+- Підтверджено, що сервіси прослуховують порти на 0.0.0.0 та доступні всередині WSL.
+- Підтверджено коректну роботу режиму WSL Mirrored Networking.
+- Підтверджено працездатність HNS (Host Network Service) та FSE Switch.
+- Підтверджено застосування WslCore правил Hyper-V Firewall зі статусом EnforcementStatus=OK.
+- Підтверджено наявність і активність локального правила Firewall для порту 3001.
+- Не виявлено ознак блокування з боку Docker, WSL, HNS або Hyper-V Firewall.
+- Не виявлено активних VPN, WireGuard, Tailscale або ZeroTier компонентів.
+- Встановлено, що Windows успішно підключається до localhost:3001 та localhost:7000.
+- Встановлено, що WSL успішно підключається до 192.168.0.158:3001 та 192.168.0.158:7000.
+- Встановлено, що Windows не може підключитися до власної LAN-адреси 192.168.0.158 на портах 3001 та 7000.
+- Найбільш імовірна причина проблеми — особливість або збій маршрутизації Windows при доступі до власної LAN-адреси через WSL Mirrored Networking (self-loopback / hairpin routing).
+- На момент завершення діагностики доказів несправності RIO-ERP, Docker, WSL2, HNS або FSE не виявлено.
 Changed
-- Перебудовано контейнери через `docker compose up -d --build`.
-- Відновлено коректний запуск контейнера `rio_frontend`.
-- Оновлено політику автоперезапуску контейнерів для майбутнього серверного використання.
+
+- Видалено застарілий контейнер rio_node із архітектури RIO-ERP.
+- Видалено каталог node, який більше не використовується проєктом.
+- Спрощено мережеву архітектуру шляхом виключення проміжного шару Node.js.
+- Додано окремий сервіс Nginx як основу майбутньої Production-інфраструктури.
+- Додано Dockerfile та конфігурацію Nginx для подальшої інтеграції Reverse Proxy.
 
 Fixed
-- Усунуто помилку `ModuleNotFoundError: No module named 'frontend_rio'`.
-- Відновлено роботу фронтенду Rio на адресі `http://localhost:3001`.
-- Підтверджено працездатність Frontend, Backend1, Backend2 та Node сервісів.
-- Підтверджено коректний проброс портів Docker усередині WSL.
+
+- Усунено зайвий контейнер, який не використовувався Frontend або Backend.
+- Підтверджено працездатність Frontend, Backend та PostgreSQL після повного видалення Node.js.
+- Підтверджено коректний запуск нового контейнера rio_nginx.
 
 Notes
-- Встановлено, що RIO-ERP успішно працює через WSL IP `172.19.131.32`.
-- Встановлено, що доступ через `localhost` працює коректно.
-- Виявлено мережеву проблему між Windows (`192.168.0.158`) та WSL, яка поки не дозволяє відкривати ERP через IP основного ПК.
-- Розпочато підготовку RIO-ERP до роботи як домашнього сервера в локальній мережі.
-Fixed
-- Виправлено падіння контейнера rio_frontend.
-- Виявлено помилку резолвінгу API URL після переходу WSL у mirrored mode.
-- Підтверджено доступність Frontend через http://192.168.0.158:3001.
-- Підтверджено доступність Backend через http://192.168.0.158:7000.
+
+- Проведено аудит використання Node.js у проєкті.
+- Пошук по кодовій базі не виявив залежностей від rio_node або порту 8001.
+- Після зупинки та видалення rio_node функціональність ERP-системи не змінилася.
+- Journal модуль, API-запити та робота з базою даних залишилися працездатними.
+- Поточна цільова архітектура RIO-ERP складається з Nginx, Rio Frontend, FastAPI Backend та PostgreSQL.
+- Створено основу для подальшого впровадження HTTPS, Reverse Proxy, CI/CD та Production Deployment.

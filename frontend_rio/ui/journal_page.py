@@ -1,6 +1,6 @@
 import rio
 
-from frontend_rio.services.journal import get_journal
+from services.journal import get_journal
 
 
 @rio.page(

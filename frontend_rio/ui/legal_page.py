@@ -1,6 +1,6 @@
 import rio
 
-from frontend_rio.services.legal import get_legal
+from services.legal import get_legal
 
 
 @rio.page(

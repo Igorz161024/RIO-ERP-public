@@ -1,6 +1,6 @@
 import rio
 
-from frontend_rio.services.inventory import get_inventory
+from services.inventory import get_inventory
 
 
 @rio.page(

@@ -1,4 +1,5 @@
 services:
+
   rio_backend1:
     build:
       context: .
@@ -10,10 +11,10 @@ services:
     volumes:
       - ./backend:/app/backend
       - ./tests:/app/tests
+    expose:
+      - "7000"
     networks:
       - rio_erp_network
-    ports:
-      - "7000:7000"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:7000/health || exit 1"]
       interval: 10s
@@ -31,34 +32,13 @@ services:
     volumes:
       - ./backend:/app/backend
       - ./tests:/app/tests
+    command: uvicorn backend.main:app --host 0.0.0.0 --port 7001
+    expose:
+      - "7001"
     networks:
       - rio_erp_network
-    ports:
-      - "7001:7001"
-    command: uvicorn backend.main:app --host 0.0.0.0 --port 7001
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:7001/health || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-  rio_node:
-    image: node:18
-    container_name: rio_node
-    restart: unless-stopped
-    working_dir: /app
-    volumes:
-      - ./node:/app
-    command: ["node", "server.js"]
-    depends_on:
-      - rio_backend1
-      - rio_backend2
-    ports:
-      - "8001:8001"
-    networks:
-      - rio_erp_network
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8001/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -70,17 +50,33 @@ services:
     restart: unless-stopped
     volumes:
       - ./frontend_rio:/app
+    expose:
+      - "8000"
+    depends_on:
+      - rio_backend1
+      - rio_backend2
     networks:
       - rio_erp_network
-    depends_on:
-      - rio_node
-    ports:
-      - "3001:8000"
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8000 || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  rio_nginx:
+    build:
+      context: ./nginx
+    container_name: rio_nginx
+    restart: unless-stopped
+    depends_on:
+      - rio_frontend
+      - rio_backend1
+      - rio_backend2
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - rio_erp_network
 
   rio_backup:
     image: alpine
@@ -88,9 +84,9 @@ services:
     restart: unless-stopped
     volumes:
       - ./backups:/backups
+    command: ["sleep", "infinity"]
     networks:
       - rio_erp_network
-    command: ["sleep", "infinity"]
 
 networks:
   rio_erp_network:
